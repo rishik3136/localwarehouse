@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="_csrf" th:content="${_csrf.token}"><meta name="_csrf_header" th:content="${_csrf.headerName}">
+  <title>Stock history | LocalWarehouse</title>
+  <link rel="stylesheet" th:href="@{/css/site.css}"><link rel="stylesheet" th:href="@{/css/inventory.css}">
+</head>
+<body class="inventory-app">
+  <div th:replace="~{fragments/sidebar :: sidebar(${activePage},${storeName},${email})}"></div>
+  <main class="inventory-main">
+    <header class="topbar"><span class="topbar-caption">LOCALWAREHOUSE <span>/</span> STOCK HISTORY</span><div class="account-chip"><span class="account-avatar" th:text="${#strings.substring(email,0,1).toUpperCase()}">S</span><span th:text="${email}">Store owner</span></div></header>
+    <section class="content">
+      <div class="page-heading"><div><p class="eyebrow">AUDIT TRAIL</p><h1>Stock history</h1><p class="subtitle">Review inventory quantity changes, who made them, and why. History entries cannot be edited.</p></div></div>
+      <section class="inventory-panel">
+        <div class="inventory-panel-head"><div><h2>Activity timeline</h2><p>Search by product, user, or reason.</p></div>
+          <div class="inventory-filters"><label class="search-box"><span>⌕</span><input id="historySearch" type="search" placeholder="Search activity..." autocomplete="off"></label>
+            <select id="historyProduct" aria-label="Filter by product"><option value="">All products</option></select></div>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Date &amp; time</th><th>Product</th><th>Store</th><th>Quantity change</th><th>Responsible user</th><th>Reason</th></tr></thead><tbody id="historyRows"><tr><td class="table-message" colspan="6">Loading stock activity…</td></tr></tbody></table></div>
+        <div class="panel-footer"><span id="historyCount">0 entries</span><span>Activity is read-only and scoped to your store.</span></div>
+      </section>
+    </section>
+  </main>
+  <script th:src="@{/js/stock-history.js}"></script>
+</body>
+</html>

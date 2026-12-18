@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="_csrf" th:content="${_csrf.token}"><meta name="_csrf_header" th:content="${_csrf.headerName}">
+  <title>Product scanner | LocalWarehouse</title>
+  <link rel="stylesheet" th:href="@{/css/site.css}"><link rel="stylesheet" th:href="@{/css/inventory.css}"><link rel="stylesheet" th:href="@{/css/product-codes.css}">
+</head>
+<body class="inventory-app">
+  <div th:replace="~{fragments/sidebar :: sidebar(${activePage},${storeName},${email})}"></div>
+  <main class="inventory-main">
+    <header class="topbar"><span class="topbar-caption">LOCALWAREHOUSE <span>/</span> PRODUCT SCANNER</span><div class="account-chip"><span class="account-avatar" th:text="${#strings.substring(email,0,1).toUpperCase()}">S</span><span th:text="${email}">Store owner</span></div></header>
+    <section class="content">
+      <div class="page-heading"><div><p class="eyebrow">PRODUCT LOOKUP</p><h1>QR &amp; barcode scanner</h1><p class="subtitle">Scan a LocalWarehouse QR code or a barcode registered to your store. You can also enter a code manually.</p></div><div class="heading-actions"><a class="button outline" href="/dashboard">Back to inventory</a></div></div>
+      <section class="scanner-panel">
+        <div class="scanner-video-wrap"><video id="scannerVideo" playsinline muted aria-label="Camera barcode scanner"></video><div id="cameraPlaceholder">Camera preview appears here when scanning starts.</div></div>
+        <div class="scanner-controls">
+          <div class="scanner-buttons"><button class="button primary" id="startCamera" type="button">Start camera</button><button class="button outline" id="stopCamera" type="button" disabled>Stop camera</button></div>
+          <form id="lookupForm" class="lookup-form">
+            <label for="scanCode">Barcode or QR value</label>
+            <div><input id="scanCode" maxlength="160" autocomplete="off" placeholder="Enter scanned code" required><button class="button outline" type="submit">Find product</button></div>
+          </form>
+          <p id="scannerMessage" class="scanner-message" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+      <section id="scanResult" class="scan-result" hidden aria-live="polite"></section>
+    </section>
+  </main>
+  <script th:src="@{/vendor/zxing-browser-0.2.1.min.js}"></script><script th:src="@{/js/scanner.js}"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Customer account | LocalWarehouse</title>
+  <link rel="stylesheet" th:href="@{/css/site.css}"><link rel="stylesheet" th:href="@{/css/inventory.css}">
+</head>
+<body class="auth-page">
+  <main class="auth-card">
+    <a class="wordmark" href="/">LOCAL<span>WAREHOUSE</span></a>
+    <p class="eyebrow">SHOP LOCAL</p>
+    <h1>Create a customer account</h1>
+    <p class="auth-intro">Browse products from stores in your city and request items that are unavailable.</p>
+    <div class="notice error" th:if="${registrationError}" th:text="${registrationError}"></div>
+    <form method="post" th:action="@{/customer/register}" th:object="${customerForm}" class="auth-form">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+      <label>Email address
+        <input th:field="*{email}" type="email" autocomplete="email" required maxlength="190" placeholder="you@example.com">
+        <small class="field-error" th:errors="*{email}"></small>
+      </label>
+      <label>City
+        <input th:field="*{city}" autocomplete="address-level2" required maxlength="100" placeholder="e.g. Bengaluru">
+        <small class="field-error" th:errors="*{city}"></small>
+      </label>
+      <label>Password
+        <input th:field="*{password}" type="password" autocomplete="new-password" required minlength="12" maxlength="72" placeholder="At least 12 characters">
+        <small class="field-error" th:errors="*{password}"></small>
+      </label>
+      <button class="button primary auth-submit" type="submit">Create customer account <span>→</span></button>
+    </form>
+    <p class="auth-foot">Already registered? <a href="/login">Sign in</a></p>
+    <p class="auth-foot">Managing a store? <a href="/register">Register your store</a></p>
+  </main>
+</body>
+</html>

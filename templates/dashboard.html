@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="_csrf" th:content="${_csrf.token}">
+  <meta name="_csrf_header" th:content="${_csrf.headerName}">
+  <title>Inventory | LocalWarehouse</title>
+  <link rel="stylesheet" th:href="@{/css/site.css}">
+  <link rel="stylesheet" th:href="@{/css/inventory.css}">
+  <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body class="inventory-app" th:attr="data-admin=${isAdmin}">
+  <aside class="sidebar">
+    <a class="brand-lockup" href="/dashboard"><span class="brand-mark">▦</span><span>Local<br>Warehouse</span></a>
+    <p class="side-label">WORKSPACE</p>
+    <nav class="side-nav">
+      <a class="active" href="/dashboard"><span>▤</span>Dashboard</a>
+      <a href="/scanner"><span>▧</span>QR &amp; barcode scanner</a>
+      <a th:if="${!isAdmin}" href="/batches"><span>◷</span>Batches &amp; expiry</a>
+      <a href="/stock-history"><span>↻</span>Stock history</a>
+      <a th:if="${!isAdmin}" href="/insights"><span>✦</span>AI insights</a>
+      <a href="#inventory"><span>▦</span>Inventory</a>
+      <a th:if="${!isAdmin}" href="/my-extra-stock"><span>▣</span>My extra stock</a>
+      <a th:if="${!isAdmin}" href="/store/customer-activity"><span>♧</span>Customers</a>
+      <a href="/marketplace"><span>⌖</span>Nearby marketplace</a>
+      <a href="/orders"><span>⇄</span>Orders</a>
+      <a href="/invoices"><span>▧</span>Billing</a>
+      <a href="/ledger"><span>◷</span>Ledger</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="store-select"><span class="store-avatar">▣</span><span class="store-name" th:text="${storeName}">My store</span><span>⌄</span></div>
+      <form method="post" th:action="@{/logout}">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <button class="logout-button" type="submit">↪ Sign out</button>
+      </form>
+    </div>
+  </aside>
+  <main class="inventory-main">
+    <header class="topbar">
+      <span class="topbar-caption">LOCALWAREHOUSE <span>/</span> INVENTORY</span>
+      <div class="account-chip"><span class="account-avatar" th:text="${#strings.substring(email,0,1).toUpperCase()}">S</span><span th:text="${email}">Store owner</span></div>
+    </header>
+    <section class="content">
+      <div class="page-heading">
+        <div><p class="eyebrow">STORE OPERATIONS</p><h1>Inventory</h1><p class="subtitle" th:text="${isAdmin ? 'Monitor and manage inventory across every store.' : 'Manage products and stock levels for ' + storeName + '.'}">Manage your inventory.</p></div>
+        <div class="heading-actions"><a class="button outline" href="/scanner">Scan product</a><button class="button outline" id="exportButton" type="button">↓ Export CSV</button><button class="button primary" id="addButton" type="button">＋ Add inventory</button></div>
+      </div>
+      <section class="metric-grid">
+        <article class="metric-card"><span class="metric-icon purple">▦</span><div><span class="metric-label">Products</span><strong id="productCount">0</strong><small>items in inventory</small></div></article>
+        <article class="metric-card"><span class="metric-icon green">↗</span><div><span class="metric-label">Units in stock</span><strong id="unitCount">0</strong><small>units available</small></div></article>
+        <article class="metric-card"><span class="metric-icon amber">!</span><div><span class="metric-label">Low stock</span><strong id="lowCount">0</strong><small>5 or fewer units</small></div></article>
+        <article class="metric-card"><span class="metric-icon blue">₹</span><div><span class="metric-label">Inventory value</span><strong id="inventoryValue">₹0</strong><small>at current unit prices</small></div></article>
+      </section>
+      <section class="inventory-panel product-chart-panel">
+        <div class="inventory-panel-head"><div><h2>Stock by product</h2><p>Each bar shows an individual product’s current physical quantity.</p></div></div>
+        <div class="chart-scroll"><canvas id="inventoryProductStockChart" aria-label="Bar chart of stock quantity for each product"></canvas></div>
+        <div id="productStockCards" class="product-stock-cards"><p class="table-message">Loading product stock…</p></div>
+      </section>
+      <section class="inventory-panel" id="inventory">
+        <div class="inventory-panel-head">
+          <div><h2>Stock overview</h2><p>Search products, track quantity, and keep your listings current.</p></div>
+          <div class="inventory-filters">
+            <label class="search-box"><span>⌕</span><input id="search" type="search" placeholder="Search inventory..." autocomplete="off"></label>
+            <select id="storeFilter" aria-label="Filter by store"><option value="">All stores</option></select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Item</th><th>Batch / expiry</th><th>Location</th><th>Stock level</th><th>My extra stock</th><th>Unit price</th><th>Total value</th><th>Actions</th></tr></thead>
+            <tbody id="stockRows"><tr><td class="table-message" colspan="8">Loading inventory…</td></tr></tbody>
+          </table>
+        </div>
+        <div class="panel-footer"><span id="resultCount">0 items</span><span>Each item uses its own low-stock limit; marketplace listings are only shown to stores in the same city.</span></div>
+      </section>
+      <div class="alert" id="appAlert" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+  <div class="modal-backdrop" id="inventoryModal" aria-hidden="true">
+    <section class="inventory-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="closeModal" type="button" aria-label="Close">×</button>
+      <p class="eyebrow">INVENTORY ITEM</p><h2 id="modalTitle">Add inventory</h2><p class="modal-subtitle">Enter product details. Quantity increases are recorded as purchases; decreases are recorded as sales.</p>
+      <form id="stockForm">
+        <input type="hidden" id="itemId">
+        <label>Product name<input id="productName" required maxlength="150" placeholder="e.g. Basmati rice"></label>
+        <div class="modal-grid">
+          <label>Category<input id="category" maxlength="100" placeholder="e.g. Groceries"></label>
+          <label>Quantity<input id="quantity" type="number" min="0" required value="0"></label>
+        </div>
+        <div class="modal-grid">
+          <label>Unit price (₹)<input id="price" type="number" min="0" step="0.01" required></label>
+          <label>Extra stock for marketplace<input id="marketplaceQuantity" type="number" min="0" required value="0"><small>Other stores can order up to this quantity.</small></label>
+        </div>
+        <div class="modal-grid">
+          <label>Barcode (optional)<input id="barcode" maxlength="64" autocomplete="off" placeholder="Scan or enter product barcode"><small>Must be unique in LocalWarehouse.</small></label>
+          <label>Low-stock alert at<input id="lowStockThreshold" type="number" min="0" required value="5"><small>Show an in-app alert when stock reaches this amount.</small></label>
+        </div>
+        <div id="batchIntakeFields" class="batch-intake-fields" hidden>
+          <strong>New batch details</strong>
+          <small>Required when adding stock to a product with batch tracking.</small>
+          <div class="modal-grid">
+            <label>Batch number<input id="newBatchNumber" maxlength="100" required></label>
+            <label>Manufactured on<input id="newBatchManufacturedOn" type="date" required></label>
+          </div>
+          <label>Expires on<input id="newBatchExpiresOn" type="date" required></label>
+        </div>
+        <div class="modal-grid">
+          <label id="ownerField" th:if="${isAdmin}">Store<select id="ownerId" required><option value="">Select a store</option></select></label>
+          <label id="ownerReadOnly" th:unless="${isAdmin}">Location<input th:value="${storeName}" readonly></label>
+        </div>
+        <p class="form-error" id="formError"></p>
+        <div class="modal-actions"><button type="button" class="button outline" id="cancelModal">Cancel</button><button type="submit" class="button primary" id="saveButton">Save item</button></div>
+      </form>
+    </section>
+  </div>
+  <script th:src="@{/js/charts.js}"></script><script th:src="@{/js/dashboard.js}"></script>
+</body>
+</html>

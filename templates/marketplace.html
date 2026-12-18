@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="_csrf" th:content="${_csrf.token}"><meta name="_csrf_header" th:content="${_csrf.headerName}">
+  <title>Extra stock | LocalWarehouse</title>
+  <link rel="stylesheet" th:href="@{/css/site.css}"><link rel="stylesheet" th:href="@{/css/inventory.css}"><link rel="stylesheet" th:href="@{/css/marketplace.css}">
+</head>
+<body class="inventory-app" th:attr="data-admin=${isAdmin},data-store-id=${storeId}">
+  <div th:replace="~{fragments/sidebar :: sidebar(${activePage},${storeName},${email})}"></div>
+  <main class="inventory-main">
+    <header class="topbar"><span class="topbar-caption">LOCALWAREHOUSE <span>/</span> EXTRA STOCK</span><div class="account-chip"><span class="account-avatar" th:text="${#strings.substring(email,0,1).toUpperCase()}">S</span><span th:text="${email}">Store owner</span></div></header>
+    <section class="content">
+      <div class="page-heading"><div><p class="eyebrow">STORE-TO-STORE MARKETPLACE</p><h1>Extra stock nearby</h1><p class="subtitle">Browse surplus products from stores in your city. Postal codes and exact distances are not used.</p></div></div>
+      <section class="inventory-panel">
+        <div class="inventory-panel-head"><div><h2>Available from stores in your city</h2><p>Request a quantity; when the seller confirms, billing and both store ledgers are updated.</p></div><div class="inventory-filters"><label class="search-box"><span>⌕</span><input id="marketSearch" type="search" placeholder="Search products or store names"></label></div></div>
+        <div class="market-grid" id="listingGrid"><div class="table-message">Loading store listings…</div></div>
+      </section>
+      <div class="alert" id="appAlert" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+  <script th:src="@{/js/marketplace.js}"></script>
+</body>
+</html>

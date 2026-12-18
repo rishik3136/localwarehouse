@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="_csrf" th:content="${_csrf.token}"><meta name="_csrf_header" th:content="${_csrf.headerName}">
+  <title>Billing | LocalWarehouse</title>
+  <link rel="stylesheet" th:href="@{/css/site.css}"><link rel="stylesheet" th:href="@{/css/inventory.css}"><link rel="stylesheet" th:href="@{/css/marketplace.css}">
+</head>
+<body class="inventory-app" th:attr="data-admin=${isAdmin},data-store-id=${storeId}">
+  <div th:replace="~{fragments/sidebar :: sidebar(${activePage},${storeName},${email})}"></div>
+  <main class="inventory-main">
+    <header class="topbar"><span class="topbar-caption">LOCALWAREHOUSE <span>/</span> BILLING</span><div class="account-chip"><span class="account-avatar" th:text="${#strings.substring(email,0,1).toUpperCase()}">S</span><span th:text="${email}">Store owner</span></div></header>
+    <section class="content">
+      <div class="page-heading"><div><p class="eyebrow">INVOICES AND BALANCES</p><h1>Billing</h1><p class="subtitle">Invoices are created only after the selling store confirms an order.</p></div><button id="printInvoices" class="button outline" type="button">Print list</button></div>
+      <section class="inventory-panel"><div class="inventory-panel-head"><div><h2>Invoices for this store</h2><p>Both seller and buyer can access invoices for their own orders.</p></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Invoice</th><th>Order</th><th>Product</th><th>Other store</th><th>Total</th><th>Paid</th><th>Outstanding</th><th>Status</th></tr></thead><tbody id="invoiceRows"><tr><td class="table-message" colspan="8">Loading invoices…</td></tr></tbody></table></div>
+      </section><div class="alert" id="appAlert" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+  <script th:src="@{/js/invoices.js}"></script>
+</body>
+</html>

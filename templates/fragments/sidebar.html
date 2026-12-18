@@ -1,0 +1,24 @@
+<aside class="sidebar" th:fragment="sidebar(activePage,storeName,email)">
+  <a class="brand-lockup" href="/dashboard"><span class="brand-mark">▦</span><span>Local<br>Warehouse</span></a>
+  <p class="side-label">WORKSPACE</p>
+  <nav class="side-nav">
+    <a href="/dashboard" th:classappend="${activePage == 'dashboard' ? 'active' : ''}"><span>▤</span>Dashboard</a>
+    <a href="/scanner" th:classappend="${activePage == 'scanner' ? 'active' : ''}"><span>▧</span>QR &amp; barcode scanner</a>
+    <a th:if="${!isAdmin}" href="/batches" th:classappend="${activePage == 'batches' ? 'active' : ''}"><span>◷</span>Batches &amp; expiry</a>
+    <a href="/stock-history" th:classappend="${activePage == 'stock-history' ? 'active' : ''}"><span>↻</span>Stock history</a>
+    <a th:if="${!isAdmin}" href="/insights" th:classappend="${activePage == 'insights' ? 'active' : ''}"><span>✦</span>AI insights</a>
+    <a th:if="${!isAdmin}" href="/my-extra-stock" th:classappend="${activePage == 'my-extra-stock' ? 'active' : ''}"><span>▣</span>My extra stock</a>
+    <a th:if="${!isAdmin}" href="/store/customer-activity" th:classappend="${activePage == 'customer-activity' ? 'active' : ''}"><span>♧</span>Customers</a>
+    <a href="/marketplace" th:classappend="${activePage == 'marketplace' ? 'active' : ''}"><span>⌖</span>Nearby marketplace</a>
+    <a href="/orders" th:classappend="${activePage == 'orders' ? 'active' : ''}"><span>⇄</span>Orders</a>
+    <a href="/invoices" th:classappend="${activePage == 'invoices' ? 'active' : ''}"><span>▧</span>Billing</a>
+    <a href="/ledger" th:classappend="${activePage == 'ledger' ? 'active' : ''}"><span>◷</span>Ledger</a>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="store-select"><span class="store-avatar">▣</span><span class="store-name" th:text="${storeName}">My store</span><span>⌄</span></div>
+    <form method="post" th:action="@{/logout}">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+      <button class="logout-button" type="submit">↪ Sign out</button>
+    </form>
+  </div>
+</aside>

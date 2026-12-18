@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Admin Login | LocalWarehouse</title>
+  <link rel="stylesheet" th:href="@{/css/site.css}">
+  <link rel="stylesheet" th:href="@{/css/inventory.css}">
+  <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body class="auth-page admin-auth-page">
+  <main class="auth-card admin-auth-card">
+    <a class="wordmark" href="/">LOCAL<span>WAREHOUSE</span></a>
+    <span class="admin-lock-icon" aria-hidden="true">⌑</span>
+    <p class="eyebrow">SECURE ADMINISTRATION</p>
+    <h1>LocalWarehouse Admin Portal</h1>
+    <p class="auth-intro">Manage your local warehouse network from one place.</p>
+    <div class="notice error" th:if="${param.error}">Email or password is incorrect, or this account is not an administrator.</div>
+    <div class="notice success" th:if="${param.passwordReset}">Password updated. Sign in with your new password.</div>
+    <div class="notice success" th:if="${param.logout}">You have signed out securely.</div>
+    <form method="post" th:action="@{/admin/login}" class="auth-form">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+      <label>Email address<input name="username" type="email" autocomplete="username" required autofocus></label>
+      <label>Password
+        <span class="password-input-wrap"><input id="adminPassword" name="password" type="password" autocomplete="current-password" required><button id="togglePassword" type="button" aria-label="Show password">Show</button></span>
+      </label>
+      <label class="remember-option"><input name="remember-me" type="checkbox"> Keep me signed in for 14 days</label>
+      <button class="button primary auth-submit" type="submit">Sign in to admin portal <span>→</span></button>
+    </form>
+    <p class="auth-foot"><a href="/forgot-password">Forgot your password?</a></p>
+    <p class="auth-foot">Store owner? <a href="/login">Sign in to your store</a></p>
+    <a class="auth-home" href="/">← Back to LocalWarehouse</a>
+  </main>
+  <script th:src="@{/js/admin-login.js}"></script>
+</body>
+</html>

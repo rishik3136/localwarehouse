@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="_csrf" th:content="${_csrf.token}"><meta name="_csrf_header" th:content="${_csrf.headerName}">
+  <title>Shop local | LocalWarehouse</title>
+  <link rel="stylesheet" th:href="@{/css/site.css}"><link rel="stylesheet" th:href="@{/css/inventory.css}">
+</head>
+<body class="inventory-app">
+  <aside class="sidebar">
+    <a class="brand-lockup" href="/customer/home"><span class="brand-mark">▦</span><span>Local<br>Warehouse</span></a>
+    <p class="side-label">CUSTOMER</p>
+    <nav class="side-nav"><a class="active" href="#products"><span>⌕</span>Shop products</a><a href="#requests"><span>✦</span>Product requests</a></nav>
+    <div class="sidebar-bottom">
+      <div class="store-select"><span class="store-avatar">C</span><span class="store-name" th:text="${city}">City</span></div>
+      <form method="post" th:action="@{/logout}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><button class="logout-button" type="submit">↪ Sign out</button></form>
+    </div>
+  </aside>
+  <main class="inventory-main">
+    <header class="topbar"><span class="topbar-caption">LOCALWAREHOUSE <span>/</span> LOCAL SHOPPING</span><div class="account-chip"><span class="account-avatar" th:text="${#strings.substring(email,0,1).toUpperCase()}">C</span><span th:text="${email}">Customer</span></div></header>
+    <section class="content">
+      <div class="page-heading"><div><p class="eyebrow">LOCAL STOCK. SHARED OPPORTUNITY.</p><h1>Shop local</h1><p class="subtitle">Browse available products from stores in <span th:text="${city}">your city</span>.</p></div></div>
+      <section id="recommendations" class="inventory-panel customer-section recommendation-panel">
+        <div class="inventory-panel-head"><div><h2>Picked for you</h2><p>Explore products available from stores in your city.</p></div></div>
+        <div id="customerRecommendations" class="customer-product-grid"><p class="table-message">Loading recommendations…</p></div>
+      </section>
+      <section id="products" class="inventory-panel customer-panel">
+        <div class="inventory-panel-head"><div><h2>Available products</h2><p>Browse products available from local stores.</p></div><label class="search-box"><span>⌕</span><input id="productSearch" type="search" placeholder="Search products or stores" autocomplete="off"></label></div>
+        <div id="customerProducts" class="customer-product-grid"><p class="table-message">Loading products…</p></div>
+      </section>
+      <section id="requests" class="inventory-panel customer-section">
+        <div class="inventory-panel-head"><div><h2>Request an unavailable product</h2><p>Requests do not reduce stock. We’ll show when a local store makes it available.</p></div></div>
+        <form id="productRequestForm" class="customer-request-form">
+          <label>Product name<input id="requestProductName" maxlength="150" required placeholder="What are you looking for?"></label>
+          <label>Category (optional)<input id="requestCategory" maxlength="100" placeholder="e.g. Grocery"></label>
+          <label>Details (optional)<input id="requestDetails" maxlength="500" placeholder="Brand, size, or other details"></label>
+          <button class="button primary" type="submit">Send product request</button>
+        </form>
+        <div class="table-wrap"><table><thead><tr><th>Product</th><th>Status</th><th>Requested</th><th>Availability</th><th>Action</th></tr></thead><tbody id="customerRequests"><tr><td class="table-message" colspan="5">Loading requests…</td></tr></tbody></table></div>
+      </section>
+      <div class="alert" id="customerAlert" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+  <script th:src="@{/js/customer-home.js}"></script>
+</body>
+</html>

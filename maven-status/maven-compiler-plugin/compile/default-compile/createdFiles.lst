@@ -1,0 +1,3 @@
+com\localwarehouse\service\PasswordResetService$PasswordResetUnavailableException.class
+com\localwarehouse\service\PasswordResetService$InvalidPasswordResetTokenException.class
+com\localwarehouse\service\PasswordResetService.class

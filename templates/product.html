@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Product QR | LocalWarehouse</title>
+  <link rel="stylesheet" th:href="@{/css/site.css}"><link rel="stylesheet" th:href="@{/css/inventory.css}"><link rel="stylesheet" th:href="@{/css/product-codes.css}">
+</head>
+<body class="inventory-app">
+  <div th:replace="~{fragments/sidebar :: sidebar(${activePage},${storeName},${email})}"></div>
+  <main class="inventory-main">
+    <header class="topbar"><span class="topbar-caption">LOCALWAREHOUSE <span>/</span> PRODUCT QR</span><div class="account-chip"><span class="account-avatar" th:text="${#strings.substring(email,0,1).toUpperCase()}">S</span><span th:text="${email}">Store owner</span></div></header>
+    <section class="content">
+      <div class="page-heading"><div><p class="eyebrow">PRODUCT DETAILS</p><h1 th:text="${item.productName}">Product</h1><p class="subtitle">Print or download this unique product QR code. Scan it from the inventory scanner to look up this item.</p></div><div class="heading-actions"><a class="button outline" href="/dashboard">Back to inventory</a><a class="button primary" href="/scanner">Open scanner</a></div></div>
+      <section class="product-code-card">
+        <div class="product-code-details">
+          <h2>Inventory details</h2>
+          <dl>
+            <dt>Category</dt><dd th:text="${item.category}">General</dd>
+            <dt>Available stock</dt><dd th:text="${item.quantity}">0</dd>
+            <dt>Barcode</dt><dd th:text="${item.barcode == null ? 'Not registered' : item.barcode}">Not registered</dd>
+            <dt>Store</dt><dd th:text="${item.storeName}">Store</dd>
+          </dl>
+          <a class="button outline" th:href="@{/dashboard}">Manage inventory</a>
+        </div>
+        <div class="product-qr">
+          <img th:src="@{/api/stock/{id}/qr(id=${item.id})}" alt="Unique QR code for this product">
+          <p>Scan with the LocalWarehouse product scanner.</p>
+          <div class="scanner-buttons">
+            <a class="button primary" th:href="@{/api/stock/{id}/qr(id=${item.id},download=true)}">Download QR</a>
+            <button class="button outline" type="button" onclick="window.print()">Print QR</button>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+</body>
+</html>

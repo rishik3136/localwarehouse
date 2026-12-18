@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="_csrf" th:content="${_csrf.token}"><meta name="_csrf_header" th:content="${_csrf.headerName}">
+  <title>My extra stock | LocalWarehouse</title>
+  <link rel="stylesheet" th:href="@{/css/site.css}"><link rel="stylesheet" th:href="@{/css/inventory.css}"><link rel="stylesheet" th:href="@{/css/marketplace.css}">
+</head>
+<body class="inventory-app">
+  <div th:replace="~{fragments/sidebar :: sidebar(${activePage},${storeName},${email})}"></div>
+  <main class="inventory-main">
+    <header class="topbar"><span class="topbar-caption">LOCALWAREHOUSE <span>/</span> MY EXTRA STOCK</span><div class="account-chip"><span class="account-avatar" th:text="${#strings.substring(email,0,1).toUpperCase()}">S</span><span th:text="${email}">Store owner</span></div></header>
+    <section class="content">
+      <div class="page-heading"><div><p class="eyebrow">YOUR STORE’S LISTINGS</p><h1>My extra stock</h1><p class="subtitle">Manage surplus offered to stores in your city. Close selling any time to stop new orders.</p></div><div class="heading-actions"><a class="button outline" href="/marketplace">Browse nearby marketplace</a><a class="button primary" href="/dashboard#inventory">Manage inventory</a></div></div>
+      <section class="metric-grid">
+        <article class="metric-card"><span class="metric-icon purple">▦</span><div><span class="metric-label">Extra-stock items</span><strong id="extraCount">0</strong><small>your listed products</small></div></article>
+        <article class="metric-card"><span class="metric-icon green">↗</span><div><span class="metric-label">Open listings</span><strong id="openCount">0</strong><small>visible to stores in your city</small></div></article>
+        <article class="metric-card"><span class="metric-icon amber">Ⅱ</span><div><span class="metric-label">Closed listings</span><strong id="closedCount">0</strong><small>not accepting new orders</small></div></article>
+        <article class="metric-card"><span class="metric-icon blue">⇄</span><div><span class="metric-label">Sales &amp; requests</span><a class="metric-link" href="/orders">Review incoming orders</a><small>accept or reject requests</small></div></article>
+      </section>
+      <section class="inventory-panel">
+        <div class="inventory-panel-head"><div><h2>My listings</h2><p>Open listings appear in the nearby marketplace. Closing a listing stops new orders without deleting existing requests.</p></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Product</th><th>Available extra stock</th><th>Unit price</th><th>Listing status</th><th>Action</th></tr></thead><tbody id="extraStockRows"><tr><td class="table-message" colspan="5">Loading your extra stock…</td></tr></tbody></table></div>
+        <div class="panel-footer"><span id="extraStockResultCount">0 listings</span><span>When you accept an order, Billing and both stores’ Ledgers are updated.</span></div>
+      </section>
+      <div class="alert" id="appAlert" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+  <script th:src="@{/js/my-extra-stock.js}"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="_csrf" th:content="${_csrf.token}"><meta name="_csrf_header" th:content="${_csrf.headerName}">
+  <title>Customer activity | LocalWarehouse</title>
+  <link rel="stylesheet" th:href="@{/css/site.css}"><link rel="stylesheet" th:href="@{/css/inventory.css}">
+</head>
+<body class="inventory-app customer-activity-page">
+  <div th:replace="~{fragments/sidebar :: sidebar(${activePage},${storeName},${email})}"></div>
+  <main class="inventory-main">
+    <header class="topbar"><span class="topbar-caption">LOCALWAREHOUSE <span>/</span> CUSTOMER ACTIVITY</span><div class="account-chip"><span class="account-avatar" th:text="${#strings.substring(email,0,1).toUpperCase()}">S</span><span th:text="${email}">Store owner</span></div></header>
+    <section class="content">
+      <div class="page-heading activity-hero">
+        <div class="activity-title">
+          <span class="activity-hero-icon" aria-hidden="true">👥</span>
+          <div><p class="eyebrow">STORE OPERATIONS</p><h1>Customer reservations &amp; requests</h1><p class="subtitle">Review reservation requests and see what customers in your city are looking for.</p></div>
+        </div>
+        <div class="activity-hero-art" aria-hidden="true"><span>🛒</span><b>✓</b></div>
+      </div>
+      <section class="inventory-panel customer-section reservations-panel">
+        <div class="inventory-panel-head activity-panel-head"><span class="activity-panel-icon reservations-icon" aria-hidden="true">▦</span><div><h2>Reservations</h2><p>View customer product reservations. Fulfill requests and confirm when the items are ready for pickup.</p></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Product</th><th>Quantity</th><th>Status</th><th>Expires</th><th>Actions</th></tr></thead><tbody id="storeReservations"><tr><td class="table-message" colspan="6">Loading reservations…</td></tr></tbody></table></div>
+      </section>
+      <section class="inventory-panel customer-section requests-panel">
+        <div class="inventory-panel-head activity-panel-head"><span class="activity-panel-icon requests-icon" aria-hidden="true">▣</span><div><h2>Unavailable product requests</h2><p>Review requests for items that are currently unavailable in your store.</p></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Product</th><th>Category</th><th>Details</th><th>Status</th><th>Action</th></tr></thead><tbody id="storeProductRequests"><tr><td class="table-message" colspan="6">Loading requests…</td></tr></tbody></table></div>
+      </section>
+      <div class="alert" id="storeActivityAlert" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+  <script th:src="@{/js/store-customer-activity.js}"></script>
+</body>
+</html>

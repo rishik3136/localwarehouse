@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="_csrf" th:content="${_csrf.token}"><meta name="_csrf_header" th:content="${_csrf.headerName}">
+  <title>Admin dashboard | LocalWarehouse</title>
+  <link rel="stylesheet" th:href="@{/css/site.css}"><link rel="stylesheet" th:href="@{/css/inventory.css}"><link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body class="inventory-app admin-app">
+  <aside class="sidebar admin-sidebar">
+    <a class="brand-lockup" href="/admin/dashboard"><span class="brand-mark">▦</span><span>Local<br>Warehouse</span></a>
+    <p class="side-label">ADMIN PORTAL</p>
+    <nav class="side-nav">
+      <a class="active" href="#overview"><span>▤</span>Dashboard</a>
+      <a href="#owners"><span>♙</span>Store Owners</a>
+      <a href="#stores"><span>⌂</span>Stores</a>
+      <a href="#products"><span>▦</span>Products</a>
+      <a href="#products"><span>▤</span>Inventory Overview</a>
+      <a href="#reservations"><span>◷</span>Reservations</a>
+      <a href="#requests"><span>✦</span>Out-of-Stock Requests</a>
+      <a href="#batches"><span>◴</span>Batch &amp; Expiry</a>
+      <a href="#history"><span>↻</span>Stock History</a>
+      <a href="#insights"><span>◉</span>AI Insights</a>
+      <a href="#reports"><span>▥</span>Reports</a>
+      <a href="#notifications"><span>♧</span>Notifications</a>
+      <a href="#settings"><span>⚙</span>Settings</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="store-select"><span class="store-avatar">A</span><span class="store-name">Administrator</span></div>
+      <form method="post" th:action="@{/admin/logout}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><button class="logout-button" type="submit">↪ Sign out</button></form>
+    </div>
+  </aside>
+  <main class="inventory-main">
+    <header class="topbar"><span class="topbar-caption">LOCALWAREHOUSE <span>/</span> PLATFORM ADMIN</span><div class="account-chip"><span class="account-avatar">A</span><span th:text="${email}">Administrator</span></div></header>
+    <section class="content" id="overview">
+      <div class="page-heading"><div><p class="eyebrow">NETWORK OPERATIONS</p><h1>Admin dashboard</h1><p class="subtitle">Live overview of stores, inventory, customer activity, and expiry risk.</p></div><button id="refreshAdmin" class="button outline" type="button">↻ Refresh data</button></div>
+      <section class="metric-grid admin-metrics">
+        <article class="metric-card"><span class="metric-icon purple">♙</span><div><span class="metric-label">Store owners</span><strong id="ownerCount">—</strong><small>registered accounts</small></div></article>
+        <article class="metric-card"><span class="metric-icon blue">⌂</span><div><span class="metric-label">Stores</span><strong id="storeCount">—</strong><small>registered store locations</small></div></article>
+        <article class="metric-card"><span class="metric-icon green">▦</span><div><span class="metric-label">Products</span><strong id="productCount">—</strong><small>active inventory products</small></div></article>
+        <article class="metric-card"><span class="metric-icon amber">▤</span><div><span class="metric-label">Inventory quantity</span><strong id="inventoryQuantity">—</strong><small>physical units across listed products</small></div></article>
+        <article class="metric-card"><span class="metric-icon blue">◷</span><div><span class="metric-label">Active reservations</span><strong id="reservationCount">—</strong><small>pending or approved</small></div></article>
+        <article class="metric-card"><span class="metric-icon amber">✦</span><div><span class="metric-label">Open product requests</span><strong id="requestCount">—</strong><small>awaiting availability</small></div></article>
+        <article class="metric-card"><span class="metric-icon amber">◴</span><div><span class="metric-label">Expiry risk</span><strong id="expiryCount">—</strong><small>products expiring within 30 days or expired</small></div></article>
+        <article class="metric-card"><span class="metric-icon green">₹</span><div><span class="metric-label">Inventory value</span><strong id="inventoryValue">—</strong><small>based on current unit prices</small></div></article>
+      </section>
+      <section id="reports" class="inventory-panel admin-charts">
+        <div class="inventory-panel-head"><div><h2>Inventory analytics</h2><p>Stock by product, using live quantities from registered stores.</p></div></div>
+        <div class="admin-chart-grid">
+          <div class="chart-card"><h3>Units by product</h3><div class="chart-scroll"><canvas id="adminBarChart" aria-label="Platform inventory quantity by product"></canvas></div></div>
+          <div class="chart-card"><h3>Inventory distribution</h3><canvas id="adminPieChart" aria-label="Pie chart of inventory by product"></canvas><ul id="adminPieLegend" class="chart-legend"></ul></div>
+        </div>
+      </section>
+      <section id="owners" class="inventory-panel admin-section">
+        <div class="inventory-panel-head"><div><h2>Store owners</h2><p>Review accounts and control access. Deactivation does not delete store or inventory records.</p></div></div>
+        <div class="table-wrap"><table class="admin-table"><thead><tr><th>Owner</th><th>Store</th><th>City</th><th>Access</th><th>Action</th></tr></thead><tbody id="ownerRows"></tbody></table></div>
+      </section>
+      <section id="stores" class="inventory-panel admin-section">
+        <div class="inventory-panel-head"><div><h2>Registered stores</h2><p>Store name and city from owner registrations.</p></div></div>
+        <div class="table-wrap"><table class="admin-table"><thead><tr><th>Store</th><th>City</th><th>Owner account</th><th>Status</th></tr></thead><tbody id="storeRows"></tbody></table></div>
+      </section>
+      <section id="products" class="inventory-panel admin-section">
+        <div class="inventory-panel-head"><div><h2>Inventory overview</h2><p>Individual product quantities and values across all active stores.</p></div><label class="search-box"><span>⌕</span><input id="adminProductSearch" type="search" placeholder="Search products or stores"></label></div>
+        <div class="table-wrap"><table class="admin-table"><thead><tr><th>Product</th><th>Store</th><th>Category</th><th>Quantity</th><th>Unit price</th><th>Inventory value</th></tr></thead><tbody id="productRows"></tbody></table></div>
+      </section>
+      <section id="reservations" class="inventory-panel admin-section">
+        <div class="inventory-panel-head"><div><h2>Customer reservations</h2><p>Platform-wide reservation records.</p></div></div>
+        <div class="table-wrap"><table class="admin-table"><thead><tr><th>Customer</th><th>Store</th><th>Product</th><th>Quantity</th><th>Status</th><th>Expires</th></tr></thead><tbody id="reservationRows"></tbody></table></div>
+      </section>
+      <section id="requests" class="inventory-panel admin-section">
+        <div class="inventory-panel-head"><div><h2>Out-of-stock requests</h2><p>Customer requests do not reserve or reduce inventory.</p></div></div>
+        <div class="table-wrap"><table class="admin-table"><thead><tr><th>Customer</th><th>Product</th><th>City</th><th>Status</th><th>Requested</th></tr></thead><tbody id="requestRows"></tbody></table></div>
+      </section>
+      <section id="batches" class="inventory-panel admin-section">
+        <div class="inventory-panel-head"><div><h2>Batch &amp; expiry tracking</h2><p>Expired and near-expiry product batches, including store.</p></div></div>
+        <div class="table-wrap"><table class="admin-table"><thead><tr><th>Product</th><th>Store</th><th>Batch</th><th>Expires</th><th>Quantity</th><th>Status</th></tr></thead><tbody id="batchRows"></tbody></table></div>
+      </section>
+      <section id="history" class="inventory-panel admin-section">
+        <div class="inventory-panel-head"><div><h2>Stock history</h2><p>Read-only stock change activity across the platform.</p></div></div>
+        <div class="table-wrap"><table class="admin-table"><thead><tr><th>Date</th><th>Product</th><th>Store</th><th>Change</th><th>Actor</th><th>Reason</th></tr></thead><tbody id="historyRows"></tbody></table></div>
+      </section>
+      <section id="insights" class="inventory-panel admin-section">
+        <div class="inventory-panel-head"><div><h2>AI platform insights</h2><p>Ask about aggregate inventory, product movement, store performance, or expiry risk. Responses are grounded in platform data and never modify records.</p></div></div>
+        <form id="adminAssistantForm" class="assistant-form"><label for="adminQuestion">Your question</label><div class="assistant-input-row"><input id="adminQuestion" maxlength="500" required placeholder="e.g. Which stores have the most recorded product movement?"><button id="adminAsk" class="button primary" type="submit">Ask</button></div></form>
+        <div id="adminAssistantAnswer" class="assistant-answer" aria-live="polite">Ask a question to get a database-grounded platform answer.</div>
+        <div class="admin-chart-grid admin-answer-charts"><div class="chart-card"><h3>Available units by product</h3><div class="chart-scroll"><canvas id="answerBarChart" aria-label="Bar chart from admin assistant response"></canvas></div></div><div class="chart-card"><h3>Stock share by product</h3><canvas id="answerPieChart" aria-label="Pie chart from admin assistant response"></canvas><ul id="answerPieLegend" class="chart-legend"></ul></div></div>
+      </section>
+      <section id="notifications" class="inventory-panel admin-section">
+        <div class="inventory-panel-head"><div><h2>Platform alerts</h2><p>Current items that may need attention.</p></div></div>
+        <div id="adminNotifications" class="admin-notifications"></div>
+      </section>
+      <section id="settings" class="inventory-panel admin-section">
+        <div class="inventory-panel-head"><div><h2>Settings</h2><p>Admin access is provisioned privately from environment variables.</p></div></div>
+        <div class="admin-settings">Set <code>ADMIN_EMAIL</code> and <code>ADMIN_PASSWORD</code> before first startup. Do not share credentials or create admin accounts through a public form. Store activation changes affect login only; inventory and historical records remain intact.</div>
+      </section>
+      <div class="alert" id="adminAlert" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+  <script th:src="@{/js/charts.js}"></script><script th:src="@{/js/admin-dashboard.js}"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="_csrf" th:content="${_csrf.token}"><meta name="_csrf_header" th:content="${_csrf.headerName}">
+  <title>AI inventory insights | LocalWarehouse</title>
+  <link rel="stylesheet" th:href="@{/css/site.css}"><link rel="stylesheet" th:href="@{/css/inventory.css}"><link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body class="inventory-app">
+  <div th:replace="~{fragments/sidebar :: sidebar(${activePage},${storeName},${email})}"></div>
+  <main class="inventory-main">
+    <header class="topbar"><span class="topbar-caption">LOCALWAREHOUSE <span>/</span> INVENTORY INSIGHTS</span><div class="account-chip"><span class="account-avatar" th:text="${#strings.substring(email,0,1).toUpperCase()}">S</span><span th:text="${email}">Store owner</span></div></header>
+    <section class="content">
+      <div class="page-heading"><div><p class="eyebrow">DATA-GROUNDED GUIDANCE</p><h1>AI inventory insights</h1><p class="subtitle">Estimates are based on recorded stock movements. Suggestions never change inventory.</p></div></div>
+      <section class="inventory-panel customer-section">
+        <div class="inventory-panel-head"><div><h2>Demand forecast</h2><p id="forecastNote">Loading recorded sales history…</p></div><button id="refreshForecast" class="button outline" type="button">Refresh estimates</button></div>
+        <div class="table-wrap"><table class="insight-table"><thead><tr><th>Product</th><th>Sellable now</th><th>Sold (30 days)</th><th>Estimate (7 days)</th><th>Estimate (30 days)</th><th>Suggested restock</th><th>Sale days sampled</th></tr></thead><tbody id="forecastRows"><tr><td class="table-message" colspan="7">Loading demand forecasts…</td></tr></tbody></table></div>
+      </section>
+      <section class="inventory-panel assistant-panel">
+        <div class="inventory-panel-head"><div><h2>Inventory assistant</h2><p>Ask about your stock, recent sales, restocking, or expiry risk. Charts show individual products using current sellable stock.</p></div></div>
+        <form id="assistantForm" class="assistant-form">
+          <label for="assistantQuestion">Your question</label>
+          <div class="assistant-input-row"><input id="assistantQuestion" maxlength="500" required placeholder="e.g. Which products need restocking?"><button id="assistantSubmit" class="button primary" type="submit">Ask</button></div>
+        </form>
+        <div id="assistantAnswer" class="assistant-answer" aria-live="polite">Ask a question to get an inventory summary.</div>
+        <div class="admin-chart-grid assistant-charts"><div class="chart-card"><h3>Sellable units by product</h3><div class="chart-scroll"><canvas id="assistantBarChart" aria-label="Bar chart showing each product's sellable stock"></canvas></div></div><div class="chart-card"><h3>Stock share by product</h3><canvas id="assistantPieChart" aria-label="Pie chart showing stock share by product"></canvas><ul id="assistantPieLegend" class="chart-legend"></ul></div></div>
+      </section>
+      <div class="alert" id="insightsAlert" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+  <script th:src="@{/js/charts.js}"></script><script th:src="@{/js/insights.js}"></script>
+</body>
+</html>

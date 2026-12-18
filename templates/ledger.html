@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="_csrf" th:content="${_csrf.token}"><meta name="_csrf_header" th:content="${_csrf.headerName}">
+  <title>Ledger | LocalWarehouse</title>
+  <link rel="stylesheet" th:href="@{/css/site.css}"><link rel="stylesheet" th:href="@{/css/inventory.css}"><link rel="stylesheet" th:href="@{/css/marketplace.css}">
+</head>
+<body class="inventory-app" th:attr="data-admin=${isAdmin},data-store-id=${storeId}">
+  <div th:replace="~{fragments/sidebar :: sidebar(${activePage},${storeName},${email})}"></div>
+  <main class="inventory-main">
+    <header class="topbar"><span class="topbar-caption">LOCALWAREHOUSE <span>/</span> LEDGER</span><div class="account-chip"><span class="account-avatar" th:text="${#strings.substring(email,0,1).toUpperCase()}">S</span><span th:text="${email}">Store owner</span></div></header>
+    <section class="content">
+      <div class="page-heading"><div><p class="eyebrow">STORE-PRIVATE FINANCIAL RECORDS</p><h1>Ledger</h1><p class="subtitle">Invoice amounts and seller-confirmed payments for your store.</p></div></div>
+      <section class="metric-grid ledger-summary"><article class="metric-card"><span class="metric-icon amber">−</span><div><span class="metric-label">Debits</span><strong id="debitTotal">₹0</strong><small>purchases and invoices received</small></div></article><article class="metric-card"><span class="metric-icon green">＋</span><div><span class="metric-label">Credits</span><strong id="creditTotal">₹0</strong><small>sales and payments sent</small></div></article><article class="metric-card"><span class="metric-icon blue">∑</span><div><span class="metric-label">Net balance</span><strong id="netBalance">₹0</strong><small>debits less credits</small></div></article><article class="metric-card"><span class="metric-icon purple">▤</span><div><span class="metric-label">Entries</span><strong id="entryCount">0</strong><small>store ledger records</small></div></article></section>
+      <section class="inventory-panel"><div class="inventory-panel-head"><div><h2>Ledger entries</h2><p>Invoice and payment records are linked to each marketplace order.</p></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Date</th><th>Counterparty store</th><th>Details</th><th>Order / invoice</th><th>Direction</th><th>Amount</th></tr></thead><tbody id="ledgerRows"><tr><td class="table-message" colspan="6">Loading ledger…</td></tr></tbody></table></div>
+      </section><div class="alert" id="appAlert" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+  <script th:src="@{/js/ledger.js}"></script>
+</body>
+</html>
